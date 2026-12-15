@@ -16,6 +16,12 @@ document.addEventListener('DOMContentLoaded', () => {
   const BLOCKS = { acrostic: ['maker-acrostic'], removal: ['maker-removal', 'maker-actions'], stencil: ['maker-actions'] };
   let attempt = 0;          // "make again" changes the seed
   let made = null;          // { method, text, findings, grid? } of the last result
+  let copyRequest = 0;
+
+  function clearCopy() {
+    copyRequest++;
+    copyStatus.textContent = '';
+  }
 
   function el(tag, className, text) {
     const node = document.createElement(tag);
@@ -135,11 +141,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
   generate.addEventListener('click', () => {
     attempt += 1;
-    copyStatus.textContent = '';
+    clearCopy();
     make();
   });
   document.querySelectorAll('input[name="maker-method"]').forEach(radio => radio.addEventListener('change', () => {
-    copyStatus.textContent = '';
+    clearCopy();
     render();
   }));
   // Changing the input invalidates the last result
@@ -147,24 +153,27 @@ document.addEventListener('DOMContentLoaded', () => {
     input.addEventListener('input', () => {
       made = null;
       attempt = 0;
-      copyStatus.textContent = '';
+      clearCopy();
       render();
     });
   }
   lines.addEventListener('input', renderAcrostic);
 
   $('maker-copy').addEventListener('click', async () => {
+    clearCopy();
+    const request = copyRequest;
     try {
       await navigator.clipboard.writeText(output.value);
-      copyStatus.textContent = I18n.t('maker.copied');
+      if (request === copyRequest) copyStatus.textContent = I18n.t('maker.copied');
     } catch (e) {
+      if (request !== copyRequest) return;
       output.focus();
       output.select();
       copyStatus.textContent = I18n.t('maker.copyFailed');
     }
   });
   document.addEventListener('languagechange', () => {
-    copyStatus.textContent = '';
+    clearCopy();
     render();
   });
   render();

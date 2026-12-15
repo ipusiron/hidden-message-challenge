@@ -208,6 +208,12 @@ document.addEventListener('DOMContentLoaded', () => {
       draw();
     });
 
+    input.addEventListener('input', () => {
+      if (!view.feedback) return;
+      view.feedback = null;
+      drawStatus();
+    });
+
     form.addEventListener('submit', event => {
       event.preventDefault();
       const p = puzzle();
